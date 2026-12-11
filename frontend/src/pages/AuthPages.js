@@ -1,37 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { api } from '../services/api';
 import './AuthPages.css';
-
-const API_URL = process.env.REACT_APP_API_URL || process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080';
-
-async function authRequest(path, options = {}) {
-  let response;
-  try {
-    response = await fetch(`${API_URL}${path}`, {
-      ...options,
-      headers: {
-        'Content-Type': 'application/json',
-        ...options.headers,
-      },
-    });
-  } catch (error) {
-    throw new Error(`FinBank could not be reached. Check your connection and try again. (${error.message})`);
-  }
-
-  const responseText = await response.text();
-  let data = {};
-  if (responseText) {
-    try {
-      data = JSON.parse(responseText);
-    } catch (error) {
-      data = { message: responseText };
-    }
-  }
-  if (!response.ok) {
-    throw new Error(data.message || data.error || `Request failed (${response.status}). Please try again.`);
-  }
-  return data;
-}
 
 function ThemeButton({ darkMode, onToggleTheme }) {
   return (
@@ -107,17 +77,14 @@ function SignupForm() {
     setError('');
     setBusy(true);
     try {
-      const result = await authRequest('/api/auth/signup', {
-        method: 'POST',
-        body: JSON.stringify(form),
-      });
-      if (!result.token) {
-        throw new Error('The server did not return a sign-in token. Please try again.');
-      }
-      window.sessionStorage.setItem('finbank-token', result.token);
-      window.sessionStorage.setItem('finbank-user-name', result.name || '');
-      window.sessionStorage.setItem('finbank-user-email', result.email || '');
-      navigate('/finbank', { replace: true });
+      const payload = {
+        name: form.name.trim(),
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+      };
+      await api.signup(payload);
+      await api.sendOtp({ email: payload.email, purpose: 'SIGNUP' });
+      navigate('/verify-email', { state: { email: payload.email, purpose: 'SIGNUP' } });
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -171,17 +138,20 @@ function LoginForm() {
     setSuccess('');
     setBusy(true);
     try {
-      const result = await authRequest('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify(form),
-      });
-      if (!result.token) {
-        throw new Error('The server did not return a sign-in token. Please try again.');
+      const payload = {
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+      };
+      const result = await api.login(payload);
+      if (result?.token) {
+        window.sessionStorage.setItem('finbank-token', result.token);
+        window.sessionStorage.setItem('finbank-user-name', result.name || '');
+        window.sessionStorage.setItem('finbank-user-email', result.email || payload.email);
+        navigate('/finbank', { replace: true });
+        return;
       }
-      window.sessionStorage.setItem('finbank-token', result.token);
-      window.sessionStorage.setItem('finbank-user-name', result.name || '');
-      window.sessionStorage.setItem('finbank-user-email', result.email || '');
-      navigate('/finbank', { replace: true });
+      await api.sendOtp({ email: payload.email, purpose: 'LOGIN' });
+      navigate('/verify-email', { state: { email: payload.email, purpose: 'LOGIN' } });
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -198,11 +168,9 @@ function LoginForm() {
     }
     setBusy(true);
     try {
-      await authRequest('/api/auth/send-login-otp', {
-        method: 'POST',
-        body: JSON.stringify({ email: form.email, purpose: 'LOGIN' }),
-      });
-      navigate('/verify-email', { state: { email: form.email, purpose: 'LOGIN' } });
+      const email = form.email.trim().toLowerCase();
+      await api.sendOtp({ email, purpose: 'LOGIN' });
+      navigate('/verify-email', { state: { email, purpose: 'LOGIN' } });
     } catch (requestError) {
       setError(requestError.message);
     } finally {
@@ -249,13 +217,7 @@ function VerifyEmailForm() {
     setSuccess('');
     setBusy(true);
     try {
-      const path = purpose === 'SIGNUP'
-        ? '/api/auth/verify-otp?purpose=SIGNUP'
-        : '/api/auth/verify-otp';
-      const result = await authRequest(path, {
-        method: 'POST',
-        body: JSON.stringify({ email, otp, purpose }),
-      });
+      const result = await api.verifyOtp({ email, otp, purpose });
       if (!result.token) {
         throw new Error('The server did not return a sign-in token. Please try again.');
       }
@@ -275,10 +237,7 @@ function VerifyEmailForm() {
     setSuccess('');
     setBusy(true);
     try {
-      await authRequest('/api/auth/send-otp', {
-        method: 'POST',
-        body: JSON.stringify({ email, purpose }),
-      });
+      await api.resendOtp({ email, purpose });
       setSuccess(`A new verification code was sent to ${email}.`);
     } catch (requestError) {
       setError(requestError.message);

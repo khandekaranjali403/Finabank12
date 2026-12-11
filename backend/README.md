@@ -135,13 +135,20 @@ Use the token for protected APIs:
 
 POST `/api/auth/send-login-otp?email=anjali@gmail.com`
 
-The demo OTP is printed in the backend console.
+With email enabled, the OTP is sent to the supplied email address.
 
-### Enable OTP email with SMTP
+### Gmail email verification codes
 
-The React **Resend OTP** button calls `POST /api/auth/send-otp`. The backend sends the generated code through `EmailService` when `MAIL_ENABLED` is `true`.
+The signup flow creates the account, sends a `SIGNUP` verification code, and
+opens the verification screen. The verification screen submits the email,
+6-digit code, and purpose to `POST /api/auth/verify-otp`. Codes expire after
+`app.otp.expiration-minutes` (5 minutes by default) and can only be used once.
+The **Resend code** action sends another code.
 
-For Gmail, create an app password first, then set these environment variables before starting Spring Boot. Do not commit the password.
+For Gmail, enable 2-Step Verification on the sender Google account and create a
+Google App Password. Use the App Password, not the account's normal password.
+Set these environment variables in the backend's local environment or hosting
+service; never commit the App Password:
 
 PowerShell:
 
@@ -157,7 +164,13 @@ $env:MAIL_SMTP_STARTTLS = "true"
 mvn spring-boot:run
 ```
 
-With SMTP disabled, the OTP is printed to the backend console for local development. With SMTP enabled, signup, login, and **Resend OTP** send the code to the supplied email address.
+Email delivery is disabled by default so local signup works without SMTP; the
+generated code is printed in the backend console. To send real email, set
+`MAIL_ENABLED=true` and configure the SMTP credentials and sender address in
+the backend service's environment settings. `MAIL_HOST` defaults to
+`smtp.gmail.com` and `MAIL_PORT` to `587`. `MAIL_FROM` should be the Gmail
+address used by `MAIL_USERNAME`. With mail enabled, SMTP delivery errors are
+returned instead of pretending the email was sent.
 
 ### Verify OTP
 

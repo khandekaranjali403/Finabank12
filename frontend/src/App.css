@@ -106,7 +106,7 @@ ul { list-style: none; margin: 0; padding: 0; }
 .finbank-sidebar {
   min-height: 100vh;
   padding: 1.1rem 1rem;
-  background: #0a2b54;
+  background: linear-gradient(165deg, #102d54 0%, #0b1c3c 72%, #172349 100%);
 }
 .finbank-sidebar > .finbank-brand {
   margin: 0 0 3.4rem 0.2rem;
@@ -210,38 +210,62 @@ ul { list-style: none; margin: 0; padding: 0; }
 .finbank-tabs {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.35rem;
 }
 .finbank-tabs button {
+  --tab-accent: #80baff;
+  --tab-glow: rgb(68 135 255 / 18%);
   width: 100%;
-  min-height: 54px;
-  padding: 0.7rem 0.8rem;
+  min-height: 50px;
+  padding: 0.45rem 0.7rem;
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 0.8rem;
   text-align: left;
-  border: 0;
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   background: transparent;
-  color: #c5d7ee;
+  color: #d3def0;
   font: inherit;
   font-size: 0.85rem;
-  font-weight: 450;
+  font-weight: 500;
   cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
-.finbank-tabs button:hover { color: #fff; background: rgb(255 255 255 / 8%); }
+.finbank-tabs #tab-accounts, .finbank-tabs #tab-beneficiaries { --tab-accent: #70e4bd; --tab-glow: rgb(49 207 153 / 18%); }
+.finbank-tabs #tab-transactions, .finbank-tabs #tab-statements { --tab-accent: #b7a3ff; --tab-glow: rgb(156 120 255 / 20%); }
+.finbank-tabs #tab-transfers, .finbank-tabs #tab-notifications { --tab-accent: #75dffa; --tab-glow: rgb(52 196 231 / 18%); }
+.finbank-tabs #tab-payments { --tab-accent: #ffc97e; --tab-glow: rgb(255 179 78 / 18%); }
+.finbank-tabs #tab-cards { --tab-accent: #ffa8cf; --tab-glow: rgb(245 110 175 / 18%); }
+.finbank-tabs #tab-loans { --tab-accent: #ffb1a2; --tab-glow: rgb(255 132 108 / 18%); }
+.finbank-tabs #tab-profile { --tab-accent: #b8df80; --tab-glow: rgb(153 204 91 / 18%); }
+.finbank-tabs button:hover { color: #fff; background: rgb(255 255 255 / 7%); }
 .finbank-tabs button.active {
-  background: #176bc2;
+  border-color: rgb(255 255 255 / 13%);
+  background: linear-gradient(100deg, var(--tab-glow), rgb(255 255 255 / 6%));
+  box-shadow: inset 3px 0 0 var(--tab-accent), 0 6px 18px rgb(0 0 0 / 12%);
   color: #fff;
   font-weight: 700;
 }
-.finbank-nav-icon { width: 18px; color: #9dc9ff; font-size: 1rem; text-align: center; }
-.finbank-tabs button.active .finbank-nav-icon { color: #fff; }
+.finbank-nav-icon {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--tab-glow);
+  color: var(--tab-accent);
+  font-size: 1.05rem;
+  line-height: 1;
+}
+.finbank-tabs button.active .finbank-nav-icon { background: rgb(255 255 255 / 12%); }
 .finbank-no-nav-results { margin: 0.5rem; color: #c5d7ee; font-size: 0.78rem; }
 .finbank-tabs button:focus-visible, .finbank-row-action:focus-visible, .finbank-primary-button:focus-visible {
   outline: 3px solid var(--link);
   outline-offset: 2px;
 }
+.finbank-tabs button:focus-visible { outline-color: #fff; }
 .finbank-tab-panel { min-height: 240px; outline: none; }
 .finbank-tab-panel:focus-visible { outline: 3px solid var(--link); outline-offset: 4px; border-radius: 8px; }
 .finbank-summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
@@ -1123,7 +1147,7 @@ ul { list-style: none; margin: 0; padding: 0; }
     scrollbar-width: thin;
   }
   .finbank-tabs button { width: auto; min-height: 42px; flex: 0 0 auto; gap: 0.5rem; white-space: nowrap; }
-  .finbank-tabs button.active { box-shadow: inset 0 -3px 0 #fff; }
+  .finbank-tabs button.active { box-shadow: inset 0 -3px 0 var(--tab-accent); }
   .finbank-content { padding: 2rem 1.5rem; }
   .finbank-topbar { min-height: 56px; padding: 0 1rem; }
   .finbank-search { width: min(345px, 55vw); }

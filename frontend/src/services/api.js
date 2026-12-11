@@ -90,12 +90,6 @@ function isNetworkError(error) {
   return error instanceof TypeError || error.message === 'Failed to fetch';
 }
 
-function localSignup(payload) {
-  const user = { name: payload.name, email: payload.email, password: payload.password };
-  window.localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(user));
-  return { ok: true, requiresOtp: true };
-}
-
 function localLogin(payload) {
   const storedUser = window.localStorage.getItem(LOCAL_USER_KEY);
   const user = storedUser ? JSON.parse(storedUser) : null;
@@ -158,13 +152,10 @@ export const api = {
   getDashboard: () => getWithFallback('/api/dashboard', null).then(normalizeDashboard),
   submitContact: (payload) => request('/api/contact', { method: 'POST', body: JSON.stringify(payload) }),
   login: (payload) => authRequest('/api/auth/login', payload, localLogin),
-  signup: (payload) => authRequest('/api/auth/signup', payload, localSignup),
-  sendOtp: (payload) => authRequest('/api/auth/send-otp', payload, () => ({ ok: true, local: true })),
-  verifyOtp: (payload) => authRequest('/api/auth/verify-otp', payload, ({ otp }) => {
-    if (otp !== '123456') throw new Error('For local development, use OTP 123456.');
-    return { ok: true };
-  }).then(saveAuthResponse),
-  resendOtp: (payload) => authRequest('/api/auth/resend-otp', payload, () => ({ ok: true })),
+  signup: (payload) => request('/api/auth/signup', { method: 'POST', body: JSON.stringify(payload) }),
+  sendOtp: (payload) => request('/api/auth/send-otp', { method: 'POST', body: JSON.stringify(payload) }),
+  verifyOtp: (payload) => request('/api/auth/verify-otp', { method: 'POST', body: JSON.stringify(payload) }).then(saveAuthResponse),
+  resendOtp: (payload) => request('/api/auth/resend-otp', { method: 'POST', body: JSON.stringify(payload) }),
   getProfile: () => request('/api/profile'),
   updateProfile: (payload) => request('/api/profile', { method: 'PUT', body: JSON.stringify(payload) }),
   getCurrentUser: () => request('/api/users/me'),

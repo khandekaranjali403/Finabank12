@@ -11,10 +11,15 @@ public record SignupRequest(
         String name,
 
         @NotBlank(message = "Email is required")
+        @JsonAlias({"emailAddress", "userEmail"})
         @Email(message = "Invalid email")
         String email,
 
         @NotBlank(message = "Password is required")
         @Size(min = 8, message = "Password must contain at least 8 characters")
         String password
-) {}
+) {
+    public SignupRequest {
+        email = email == null ? null : email.trim();
+    }
+}

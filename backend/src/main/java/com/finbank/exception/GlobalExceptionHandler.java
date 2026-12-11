@@ -1,6 +1,7 @@
 package com.finbank.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
@@ -34,6 +35,15 @@ public class GlobalExceptionHandler {
         return Map.of(
                 "success", false,
                 "message", errors
+        );
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, Object> handleUnreadableRequest(HttpMessageNotReadableException ex) {
+        return Map.of(
+                "success", false,
+                "message", "Request body must contain valid JSON"
         );
     }
 
